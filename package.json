@@ -1,0 +1,11 @@
+{
+  "name": "geoserve",
+  "private": true,
+  "description": "GeoServe — geo-based local services marketplace. Monorepo root (no application code); see backend/ and frontend/ (frontend now includes the Admin Portal at /admin).",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "migrate": "cd backend && npm run migrate"
+  }
+}

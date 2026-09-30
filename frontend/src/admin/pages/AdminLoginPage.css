@@ -1,0 +1,181 @@
+/* ============================================================
+   GeoServe Admin — Login  ·  "Command Center" redesign
+   Fully self-contained (adm- prefixed): does not read from or
+   write to admin/index.css, so nothing else in the admin panel
+   is affected by this file.
+   ============================================================ */
+
+.adm-auth {
+  --adm-navy-0:   #05070f;
+  --adm-navy-1:   #0a0f1f;
+  --adm-navy-2:   #101830;
+  --adm-blue:     #2563eb;
+  --adm-blue-2:   #3b82f6;
+  --adm-cyan:     #22d3ee;
+  --adm-emerald:  #059669;
+  --adm-gold:     #d4af6a;
+  --adm-red:      #f87171;
+  --adm-white:    #ffffff;
+
+  --adm-glass:        rgba(255,255,255,.06);
+  --adm-glass-strong: rgba(255,255,255,.10);
+  --adm-glass-border: rgba(255,255,255,.14);
+  --adm-text-dim:     rgba(255,255,255,.62);
+  --adm-text-faint:   rgba(255,255,255,.40);
+
+  --adm-font-display: 'Inter', sans-serif;
+  --adm-font-body: 'Inter', sans-serif;
+  --adm-radius: 18px;
+  --adm-radius-lg: 26px;
+
+  min-height: 100vh;
+  display: flex;
+  background: var(--adm-navy-0);
+  color: var(--adm-white);
+  font-family: var(--adm-font-body);
+  position: relative;
+  overflow: hidden;
+}
+.adm-auth * { box-sizing: border-box; }
+
+/* ── Ambient backdrop: mesh gradient + fine grid + slow radar sweep ─────── */
+.adm-ambient { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.adm-ambient::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 55% at 12% 8%, rgba(37,99,235,.35), transparent 60%),
+    radial-gradient(50% 45% at 92% 88%, rgba(5,150,105,.28), transparent 65%),
+    radial-gradient(80% 80% at 50% 50%, var(--adm-navy-2) 0%, var(--adm-navy-0) 75%);
+}
+.adm-ambient-grid {
+  position: absolute; inset: 0; opacity: .05;
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+.adm-ambient-ring { position: absolute; top: 50%; left: 50%; border-radius: 50%; border: 1px solid rgba(255,255,255,.06); transform: translate(-50%,-50%); }
+.adm-ambient-sweep {
+  position: absolute; top: 50%; left: 50%; width: 640px; height: 640px; margin-left: -320px; margin-top: -320px;
+  border-radius: 50%; background: conic-gradient(from 0deg, rgba(37,99,235,.24), transparent 26%);
+  animation: admSweep 8s linear infinite; opacity: .5;
+}
+@keyframes admSweep { to { transform: rotate(360deg); } }
+.adm-ambient-pin { position: absolute; opacity: .18; animation: admFloat 6.5s ease-in-out infinite; }
+@keyframes admFloat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(-4deg); } }
+
+/* ── Left: brand / feature panel ─────────────────────────────────────── */
+.adm-hero { flex: 1.05; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 64px 68px; min-width: 0; }
+.adm-hero-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+.adm-hero-brand img { border-radius: 50%; box-shadow: 0 6px 22px rgba(37,99,235,.5); display: block; }
+.adm-hero-brand-name { font-family: var(--adm-font-display); font-weight: 800; font-size: 24px; letter-spacing: -.6px; }
+.adm-hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+  padding: 6px 13px; border-radius: 999px; margin-bottom: 20px;
+  background: var(--adm-glass); border: 1px solid var(--adm-glass-border);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--adm-gold);
+}
+.adm-hero-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--adm-emerald); box-shadow: 0 0 8px rgba(5,150,105,.8); animation: admPulseDot 2s ease-in-out infinite; }
+@keyframes admPulseDot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+.adm-hero-title { font-family: var(--adm-font-display); font-weight: 800; font-size: clamp(34px,3.6vw,50px); letter-spacing: -2px; line-height: 1.08; margin: 0 0 18px; }
+.adm-hero-title .dim { color: var(--adm-text-dim); }
+.adm-hero-title .grad { background: linear-gradient(120deg,#93c5fd 0%,#67e8f9 50%,#6ee7b7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.adm-hero-copy { color: var(--adm-text-dim); font-size: 15.5px; line-height: 1.75; max-width: 400px; margin: 0 0 40px; }
+
+.adm-hero-features { display: flex; flex-direction: column; gap: 10px; }
+.adm-hero-feature { display: flex; align-items: center; gap: 14px; padding: 14px 17px; border-radius: 14px; background: var(--adm-glass); border: 1px solid var(--adm-glass-border); backdrop-filter: blur(10px); animation: admFeatureIn .5s cubic-bezier(.16,1,.3,1) both; }
+.adm-hero-feature-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.adm-hero-feature-text { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.88); }
+@keyframes admFeatureIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+
+@media (max-width: 1040px) { .adm-hero { display: none; } }
+
+/* ── Right: glass login card ─────────────────────────────────────────── */
+.adm-form-panel { flex: 1; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 40px; min-width: min(480px, 100vw); }
+@media (max-width: 1040px) { .adm-form-panel { min-width: 100vw; padding: 24px 16px; } }
+
+.adm-card-wrap { position: relative; width: 100%; max-width: 416px; }
+.adm-card-glow {
+  position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: 0;
+  background: linear-gradient(135deg, rgba(59,130,246,.55), rgba(212,175,106,.35), rgba(5,150,105,.5));
+  background-size: 200% 200%; animation: admGlowShift 7s ease infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: .7;
+}
+@keyframes admGlowShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.adm-card {
+  position: relative; z-index: 1; overflow: hidden;
+  background: var(--adm-glass-strong); backdrop-filter: blur(28px);
+  border: 1px solid var(--adm-glass-border); border-radius: var(--adm-radius-lg);
+  padding: 38px 34px 30px; box-shadow: 0 24px 70px rgba(0,0,0,.45);
+  animation: admCardIn .45s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes admCardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.adm-card.is-shake { animation: admCardIn .45s cubic-bezier(.16,1,.3,1) both, admShake .42s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes admShake { 10%,90% { transform: translateX(-2px); } 20%,80% { transform: translateX(4px); } 30%,50%,70% { transform: translateX(-7px); } 40%,60% { transform: translateX(7px); } }
+
+.adm-card-mobile-brand { display: none; align-items: center; justify-content: center; gap: 10px; margin-bottom: 26px; }
+.adm-card-mobile-brand span { font-family: var(--adm-font-display); font-weight: 800; font-size: 19px; letter-spacing: -.4px; }
+@media (max-width: 1040px) { .adm-card-mobile-brand { display: flex; } }
+
+.adm-card-badge {
+  width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--adm-blue), var(--adm-emerald));
+  box-shadow: 0 0 0 6px rgba(255,255,255,.05), 0 10px 26px rgba(37,99,235,.4);
+  animation: admBadgePulse 3.4s ease-in-out infinite;
+}
+@keyframes admBadgePulse { 0%,100% { box-shadow: 0 0 0 6px rgba(255,255,255,.05), 0 10px 26px rgba(37,99,235,.4); } 50% { box-shadow: 0 0 0 10px rgba(37,99,235,.12), 0 10px 30px rgba(37,99,235,.55); } }
+
+.adm-card-head { text-align: center; margin-bottom: 26px; }
+.adm-card-title { font-family: var(--adm-font-display); font-size: 22px; font-weight: 800; letter-spacing: -.5px; margin: 0 0 5px; }
+.adm-card-sub { color: var(--adm-text-dim); font-size: 13.5px; margin: 0; }
+
+.adm-alert { display: flex; align-items: flex-start; gap: 8px; border-radius: 12px; padding: 11px 13px; margin-bottom: 16px; font-size: 12.5px; line-height: 1.5; background: rgba(220,38,38,.16); border: 1px solid rgba(248,113,113,.32); color: #fecaca; animation: admFadeDown .2s ease both; }
+@keyframes admFadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+.adm-form { display: flex; flex-direction: column; gap: 15px; }
+.adm-field label { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--adm-text-faint); margin-bottom: 7px; }
+.adm-input-wrap { position: relative; display: flex; align-items: center; }
+.adm-input-icon { position: absolute; left: 14px; display: flex; pointer-events: none; color: var(--adm-text-faint); }
+.adm-field input {
+  width: 100%; padding: 13px 14px 13px 40px; border-radius: 12px;
+  background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.16);
+  color: var(--adm-white); font-size: 14px; font-family: inherit; outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.adm-field input::placeholder { color: var(--adm-text-faint); }
+.adm-field input:focus { border-color: rgba(59,130,246,.7); background: rgba(255,255,255,.10); box-shadow: 0 0 0 3px rgba(37,99,235,.22); }
+.adm-input-eye { position: absolute; right: 12px; background: none; border: none; cursor: pointer; padding: 5px; color: var(--adm-text-faint); display: flex; }
+.adm-input-eye:hover { color: var(--adm-white); }
+
+.adm-submit-btn {
+  width: 100%; justify-content: center; margin-top: 4px; padding: 14px 0;
+  border: none; border-radius: 13px; color: #fff; font-size: 14.5px; font-weight: 700;
+  font-family: var(--adm-font-body); letter-spacing: -.1px; cursor: pointer;
+  display: flex; align-items: center; gap: 9px;
+  background: linear-gradient(135deg, #1d4ed8, var(--adm-blue-2) 55%, var(--adm-emerald));
+  box-shadow: 0 10px 28px rgba(37,99,235,.38);
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+}
+.adm-submit-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(37,99,235,.5); }
+.adm-submit-btn:disabled { opacity: .7; cursor: default; }
+
+.adm-spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.32); border-top-color: #fff; border-radius: 50%; animation: admSpin .65s linear infinite; flex-shrink: 0; }
+@keyframes admSpin { to { transform: rotate(360deg); } }
+
+.adm-card-foot { text-align: center; color: var(--adm-text-faint); font-size: 11.5px; margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* ── Success overlay ──────────────────────────────────────────────────── */
+.adm-success { position: absolute; inset: 0; border-radius: inherit; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(10,15,31,.72); backdrop-filter: blur(10px); animation: admFadeIn .25s ease both; }
+@keyframes admFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.adm-success-circle { width: 68px; height: 68px; border-radius: 50%; background: rgba(5,150,105,.22); border: 1px solid rgba(5,150,105,.4); display: flex; align-items: center; justify-content: center; animation: admPop .45s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes admPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.adm-success-check { stroke-dasharray: 28; stroke-dashoffset: 28; animation: admCheck .4s .15s ease forwards; }
+@keyframes admCheck { to { stroke-dashoffset: 0; } }
+.adm-success-label { font-size: 14px; font-weight: 700; color: #fff; font-family: var(--adm-font-display); text-align: center; padding: 0 24px; }
+
+@media (max-width: 420px) {
+  .adm-card { padding: 30px 20px 24px; }
+  .adm-form-panel { padding: 16px 12px; }
+}

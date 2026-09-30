@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: geoserve-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_VERSION
+        value: 20
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false   # Supabase → Connect → Session pooler URI (…pooler.supabase.com:5432).
+                      # Render has no IPv6, so do NOT use the db.<ref>.supabase.co direct host.
+      - key: DB_SSL_CA
+        sync: false   # Optional: Supabase CA certificate PEM (newlines as literal \n) for full TLS verification
+      - key: ADMIN_EMAIL
+        value: geoserve@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false   # Admin Portal password — set in the Render dashboard (created/synced on every start)
+      - key: CORS_ORIGIN
+        sync: false   # Set manually to your deployed frontend URL, e.g. https://your-app.vercel.app
+                      # (the Admin Portal is served from the same frontend at /admin, so only one origin is needed)
+      - key: RAZORPAY_KEY_ID
+        sync: false   # Required for real payment collection (Orders + UPI QR); leave blank to run payouts in simulation mode
+      - key: RAZORPAY_KEY_SECRET
+        sync: false   # Required for real payment collection; leave blank to run payouts in simulation mode
+      - key: RAZORPAY_ACCOUNT_NUMBER
+        sync: false   # Leave blank to run payouts in simulation mode
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false   # From Razorpay Dashboard → Settings → Webhooks. Point the webhook at
+                      # https://<this-service>.onrender.com/api/payments/webhook
+                      # and subscribe to: qr_code.credited, payment.captured, payment.failed
